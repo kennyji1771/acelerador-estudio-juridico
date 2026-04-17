@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Acelerador de Estudio Jurídico</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #1e293b;
+            line-height: 1.5;
+            padding: 12px;
+        }
+
+        .app-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: #0f172a;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        #busquedaInput {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 24px;
+            font-size: 1rem;
+            background-color: white;
+        }
+
+        button {
+            background-color: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 24px;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border: 1px solid transparent;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        button.secondary {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            border-color: #cbd5e1;
+        }
+
+        .status-message {
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+        }
+
+        .status-message.info {
+            background-color: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-message.error {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        #resultCount {
+            font-weight: 500;
+            color: #475569;
+        }
+
+        .results-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .tema-group {
+            background-color: white;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .tema-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #0f172a;
+            border-left: 4px solid #2563eb;
+            padding-left: 12px;
+        }
+
+        .article-card {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 12px 0;
+            cursor: pointer;
+            transition: background-color 0.1s;
+        }
+
+        .article-card:last-child {
+            border-bottom: none;
+        }
+
+        .article-card:hover {
+            background-color: #f8fafc;
+        }
+
+        .article-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 4px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .article-title {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .article-ref {
+            font-size: 0.85rem;
+            color: #64748b;
+            background-color: #f1f5f9;
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+
+        .article-resumen {
+            font-size: 0.9rem;
+            color: #334155;
+            margin-top: 6px;
+        }
+
+        .article-resumen mark {
+            background-color: #fef08a;
+            padding: 0 2px;
+            color: #1e293b;
+            font-weight: 500;
+        }
+
+        .selection-panel {
+            background-color: white;
+            border-radius: 16px;
+            padding: 16px;
+            margin-top: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .selection-panel h3 {
+            font-size: 1rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #selectedItemsList {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 16px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .selected-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f8fafc;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #ef4444;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0 4px;
+        }
+
+        .selection-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+            padding: 16px;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 20px;
+            border-radius: 24px;
+            max-width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .close {
+            color: #94a3b8;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            line-height: 20px;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #0f172a;
+        }
+
+        .tree-container {
+            font-family: monospace;
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+            background-color: #f8fafc;
+            padding: 16px;
+            border-radius: 12px;
+            margin: 16px 0;
+            line-height: 1.6;
+        }
+
+        #copyTreeBtn {
+            width: 100%;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            padding: 20px 10px;
+            border-top: 1px solid #e2e8f0;
+            color: #64748b;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>⚖️ Acelerador de Estudio</h1>
+            <p class="subtitle">Búsqueda semántica en leyes venezolanas</p>
+        </header>
+
+        <div class="search-box">
+            <input type="search" id="busquedaInput" placeholder="Ej: consejo comunal, participación, soberanía..." autocomplete="off">
+            <button id="buscarBtn">🔍 Buscar</button>
+        </div>
+
+        <div id="statusMessage" class="status-message"></div>
+
+        <div class="results-header">
+            <span id="resultCount"></span>
+            <button id="clearSelectionBtn" style="display:none;">🗑️ Limpiar selección</button>
+        </div>
+
+        <div id="resultsContainer" class="results-container"></div>
+
+        <div class="selection-panel" id="selectionPanel" style="display:none;">
+            <h3>📌 Artículos seleccionados (<span id="selectionCount">0</span>)</h3>
+            <div id="selectedItemsList"></div>
+            <div class="selection-actions">
+                <button id="analyzeRelationsBtn">🌳 Generar árbol de relaciones</button>
+                <button id="exportTxtBtn">📄 Exportar TXT</button>
+            </div>
+        </div>
+
+        <!-- Modal para ver artículo completo -->
+        <div id="articleModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <div id="modalContent"></div>
+            </div>
+        </div>
+
+        <!-- Modal para árbol de relaciones -->
+        <div id="treeModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2>🌳 Árbol de Concordancia</h2>
+                <div id="treeContainer" class="tree-container"></div>
+                <button id="copyTreeBtn">📋 Copiar árbol</button>
+            </div>
+        </div>
+
+        <footer>
+            <p>🇻🇪 Hecho en Venezuela - Desarrollado por <strong>Gerard Sieveres</strong></p>
+            <p style="margin-top: 8px;">⚖️ Acelerador de Estudio Jurídico v1.0 - Herramienta de Empoderamiento Popular</p>
+        </footer>
+    </div>
+
+    <script>
+        // Estado de la aplicación
+        const state = {
+            resultados: [],
+            seleccionados: new Map(),
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Elementos del DOM
+            const busquedaInput = document.getElementById('busquedaInput');
+            const buscarBtn = document.getElementById('buscarBtn');
+            const resultsContainer = document.getElementById('resultsContainer');
+            const resultCount = document.getElementById('resultCount');
+            const statusMessage = document.getElementById('statusMessage');
+            const selectionPanel = document.getElementById('selectionPanel');
+            const selectionCount = document.getElementById('selectionCount');
+            const selectedItemsList = document.getElementById('selectedItemsList');
+            const clearSelectionBtn = document.getElementById('clearSelectionBtn');
+            const analyzeRelationsBtn = document.getElementById('analyzeRelationsBtn');
+            const exportTxtBtn = document.getElementById('exportTxtBtn');
+
+            const articleModal = document.getElementById('articleModal');
+            const treeModal = document.getElementById('treeModal');
+            const modalContent = document.getElementById('modalContent');
+            const treeContainer = document.getElementById('treeContainer');
+            const closeButtons = document.querySelectorAll('.close');
+
+            // Event Listeners
+            buscarBtn.addEventListener('click', realizarBusqueda);
+            busquedaInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') realizarBusqueda();
+            });
+            clearSelectionBtn.addEventListener('click', limpiarSeleccion);
+            analyzeRelationsBtn.addEventListener('click', mostrarArbolRelaciones);
+            exportTxtBtn.addEventListener('click', exportarTxt);
+            closeButtons.forEach(btn => btn.addEventListener('click', cerrarModales));
+            window.addEventListener('click', (e) => {
+                if (e.target === articleModal || e.target === treeModal) cerrarModales();
+            });
+
+            // Funciones
+            async function realizarBusqueda() {
+                const termino = busquedaInput.value.trim();
+                if (!termino) {
+                    statusMessage.textContent = 'Por favor, ingrese un término de búsqueda.';
+                    statusMessage.className = 'status-message error';
+                    return;
+                }
+
+                statusMessage.textContent = 'Buscando...';
+                statusMessage.className = 'status-message info';
+                resultsContainer.innerHTML = '';
+
+                try {
+                    const response = await fetch(`/acelerador_web/api.php?buscar=${encodeURIComponent(termino)}`);
+                    const data = await response.json();
+                    
+                    if (data.resultados && data.resultados.length > 0) {
+                        state.resultados = data.resultados;
+                        mostrarResultados(data.resultados);
+                        resultCount.textContent = `${data.resultados.length} resultados`;
+                        statusMessage.textContent = '';
+                    } else {
+                        resultCount.textContent = '';
+                        statusMessage.textContent = 'No se encontraron artículos.';
+                        statusMessage.className = 'status-message info';
+                    }
+                } catch (error) {
+                    console.error(error);
+                    statusMessage.textContent = 'Error al realizar la búsqueda.';
+                    statusMessage.className = 'status-message error';
+                }
+            }
+
+            function mostrarResultados(resultados) {
+                const agrupados = resultados.reduce((acc, art) => {
+                    if (!acc[art.tema]) acc[art.tema] = [];
+                    acc[art.tema].push(art);
+                    return acc;
+                }, {});
+
+                resultsContainer.innerHTML = '';
+                for (const [tema, articulos] of Object.entries(agrupados)) {
+                    const grupoDiv = document.createElement('div');
+                    grupoDiv.className = 'tema-group';
+                    grupoDiv.innerHTML = `<div class="tema-title">${tema}</div>`;
+
+                    articulos.forEach(art => {
+                        const card = crearCardArticulo(art);
+                        grupoDiv.appendChild(card);
+                    });
+
+                    resultsContainer.appendChild(grupoDiv);
+                }
+            }
+
+            function crearCardArticulo(art) {
+                const div = document.createElement('div');
+                div.className = 'article-card';
+                div.dataset.id = art.id;
+                
+                const tituloMostrar = art.titulo ? art.titulo : (art.articulo || '');
+                
+                div.innerHTML = `
+                    <div class="article-header">
+                        <span class="article-title">${tituloMostrar}</span>
+                        <span class="article-ref">${art.articulo || ''}</span>
+                    </div>
+                    <div class="article-resumen">${art.resumen || art.contenido.substring(0, 200) + '...'}</div>
+                    <div style="margin-top: 8px; display: flex; gap: 8px;">
+                        <button class="ver-completo" data-id="${art.id}">📄 Ver completo</button>
+                        <button class="seleccionar-btn" data-id="${art.id}">➕ Seleccionar</button>
+                    </div>
+                `;
+
+                div.querySelector('.ver-completo').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    verArticuloCompleto(art.id);
+                });
+
+                div.querySelector('.seleccionar-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    agregarASeleccion(art);
+                });
+
+                return div;
+            }
+
+            async function verArticuloCompleto(id) {
+                try {
+                    const response = await fetch(`/acelerador_web/api.php?id=${id}`);
+                    const art = await response.json();
+                    
+                    // Resaltar término buscado en el contenido
+                    let contenidoResaltado = art.contenido;
+                    const termino = busquedaInput.value.trim();
+                    if (termino) {
+                        const palabras = termino.split(/\s+/);
+                        palabras.forEach(palabra => {
+                            if (palabra.length > 2) {
+                                const regex = new RegExp(`(${palabra})`, 'gi');
+                                contenidoResaltado = contenidoResaltado.replace(regex, '<mark>$1</mark>');
+                            }
+                        });
+                    }
+                    
+                    modalContent.innerHTML = `
+                        <h2>${art.titulo || 'Artículo'}</h2>
+                        <p><strong>Tema:</strong> ${art.tema}</p>
+                        <p><strong>Capítulo:</strong> ${art.capitulo || 'N/A'}</p>
+                        <p><strong>${art.articulo}</strong></p>
+                        <div style="background:#f1f5f9; padding:16px; border-radius:8px; margin-top:12px; max-height: 60vh; overflow-y: auto;">
+                            ${contenidoResaltado}
+                        </div>
+                    `;
+                    articleModal.style.display = 'block';
+                } catch (error) {
+                    alert('Error al cargar el artículo');
+                }
+            }
+
+            function agregarASeleccion(art) {
+                if (!state.seleccionados.has(art.id)) {
+                    state.seleccionados.set(art.id, art);
+                    actualizarPanelSeleccion();
+                }
+            }
+
+            function quitarDeSeleccion(id) {
+                state.seleccionados.delete(id);
+                actualizarPanelSeleccion();
+            }
+
+            function actualizarPanelSeleccion() {
+                const count = state.seleccionados.size;
+                selectionCount.textContent = count;
+                
+                if (count > 0) {
+                    selectionPanel.style.display = 'block';
+                    clearSelectionBtn.style.display = 'inline-block';
+                    
+                    selectedItemsList.innerHTML = '';
+                    for (const art of state.seleccionados.values()) {
+                        const item = document.createElement('div');
+                        item.className = 'selected-item';
+                        item.innerHTML = `
+                            <span>${art.titulo || art.articulo} (${art.tema.substring(0,30)}...)</span>
+                            <button class="remove-btn" data-id="${art.id}">✖</button>
+                        `;
+                        item.querySelector('.remove-btn').addEventListener('click', () => quitarDeSeleccion(art.id));
+                        selectedItemsList.appendChild(item);
+                    }
+                } else {
+                    selectionPanel.style.display = 'none';
+                    clearSelectionBtn.style.display = 'none';
+                }
+            }
+
+            function limpiarSeleccion() {
+                state.seleccionados.clear();
+                actualizarPanelSeleccion();
+            }
+
+            function cerrarModales() {
+                articleModal.style.display = 'none';
+                treeModal.style.display = 'none';
+            }
+
+            function construirArbolRelaciones(articulos) {
+                const arbol = {
+                    nombre: 'Artículos seleccionados',
+                    hijos: []
+                };
+
+                const porTema = {};
+                articulos.forEach(art => {
+                    if (!porTema[art.tema]) porTema[art.tema] = [];
+                    porTema[art.tema].push(art);
+                });
+
+                for (const [tema, arts] of Object.entries(porTema)) {
+                    const nodoTema = {
+                        nombre: tema,
+                        hijos: arts.map(art => ({
+                            nombre: art.articulo ? `${art.articulo} - ${art.titulo || ''}` : (art.titulo || `Artículo sin número`),
+                            valor: art
+                        }))
+                    };
+                    arbol.hijos.push(nodoTema);
+                }
+
+                return arbol;
+            }
+
+            function formatearArbol(arbol, prefijo = '', esUltimo = true) {
+                let resultado = '';
+                const simboloRama = esUltimo ? '└── ' : '├── ';
+                const simboloContinua = esUltimo ? '    ' : '│   ';
+                
+                resultado += prefijo + simboloRama + arbol.nombre + '\n';
+                
+                if (arbol.hijos) {
+                    const hijos = arbol.hijos;
+                    for (let i = 0; i < hijos.length; i++) {
+                        const hijo = hijos[i];
+                        const esUltimoHijo = (i === hijos.length - 1);
+                        resultado += formatearArbol(hijo, prefijo + simboloContinua, esUltimoHijo);
+                    }
+                }
+                return resultado;
+            }
+
+            async function mostrarArbolRelaciones() {
+                if (state.seleccionados.size === 0) {
+                    alert('Seleccione al menos un artículo.');
+                    return;
+                }
+                
+                const ids = Array.from(state.seleccionados.keys()).join(',');
+                try {
+                    const response = await fetch(`/acelerador_web/api.php?relacionar=${ids}`);
+                    const articulos = await response.json();
+                    
+                    const arbol = construirArbolRelaciones(articulos);
+                    const textoArbol = formatearArbol(arbol);
+                    treeContainer.textContent = textoArbol;
+                    treeModal.style.display = 'block';
+                } catch (error) {
+                    alert('Error al generar relaciones');
+                }
+            }
+
+            function exportarTxt() {
+                if (state.seleccionados.size === 0) {
+                    alert('No hay artículos seleccionados.');
+                    return;
+                }
+                
+                const ids = Array.from(state.seleccionados.keys()).join(',');
+                fetch(`/acelerador_web/api.php?relacionar=${ids}`)
+                    .then(r => r.json())
+                    .then(articulos => {
+                        const arbol = construirArbolRelaciones(articulos);
+                        const textoArbol = formatearArbol(arbol);
+                        
+                        const blob = new Blob([textoArbol], {type: 'text/plain;charset=utf-8'});
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'arbol_juridico.txt';
+                        a.click();
+                        URL.revokeObjectURL(url);
+                    })
+                    .catch(err => alert('Error al exportar'));
+            }
+
+            const copyTreeBtn = document.getElementById('copyTreeBtn');
+            if (copyTreeBtn) {
+                copyTreeBtn.addEventListener('click', () => {
+                    const texto = treeContainer.textContent;
+                    navigator.clipboard.writeText(texto).then(() => {
+                        alert('Árbol copiado al portapapeles');
+                    }).catch(() => alert('Error al copiar'));
+                });
+            }
+        });
+    </script>
+</body>
+</html>

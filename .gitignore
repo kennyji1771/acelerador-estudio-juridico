@@ -1,0 +1,17 @@
+﻿# Archivos del sistema
+.DS_Store
+Thumbs.db
+
+# Archivos de configuración de IDEs
+.vscode/
+.idea/
+
+# Archivos temporales y logs
+*.log
+*.tmp
+
+# Base de datos SQLite (opcional, si prefiere no subirla por tamaño)
+# acelerador.db
+
+# Archivos Excel generados (se pueden regenerar)
+# _resultados/
